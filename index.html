@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ナチュラアイランド 〜みんなで学ぶ生物多様性の島〜</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ヘッダー -->
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">🏝️</span>
+        <div>
+          <div class="island-owner-row">
+            <h1 id="island-name-heading">わたしのナチュラ島</h1>
+            <button id="btn-rename-island" class="btn-tiny" title="島の名まえを変更する">✏️ 変更</button>
+          </div>
+          <p class="subtitle">上空マップから都市・海・山（森林）を選んで、生物多様性を取り戻そう！</p>
+        </div>
+      </div>
+
+      <div class="status-pills">
+        <div class="pill pill-coins" title="デイリーミッションで集めたコイン">
+          <span class="pill-icon">🪙</span>
+          <div>
+            <span class="pill-label">コイン</span>
+            <strong id="stat-coins">0</strong>
+          </div>
+        </div>
+        <div class="pill pill-nature" title="3エリア合計の発展度">
+          <span class="pill-icon">🌿</span>
+          <div>
+            <span class="pill-label">島の発展度</span>
+            <strong id="stat-progress">0 / 77</strong>
+          </div>
+        </div>
+        <div class="pill" title="現在保護している安定化シールド数">
+          <span class="pill-icon">🛡️</span>
+          <div>
+            <span class="pill-label">安定化</span>
+            <strong id="stat-shield">なし</strong>
+          </div>
+        </div>
+        <button id="btn-open-apikey" class="btn-icon-pill btn-apikey-pill" title="Gemini APIキーを設定する">
+          🔑 <span id="stat-apikey-badge">APIキー未設定</span>
+        </button>
+        <button id="btn-open-save" class="btn-icon-pill btn-save-pill" title="セーブ・データの引き継ぎ">
+          💾 <span id="stat-save-badge">セーブ</span>
+        </button>
+        <button id="btn-open-timetravel" class="btn-icon-pill" title="時間経過・災害シミュレーター">
+          ⏱️ <span id="stat-idle-badge">今日お手入れ済</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 放置ペナルティ・災害警告バナー -->
+    <div id="decay-banner" class="decay-banner hidden" role="alert">
+      <div class="decay-banner-content">
+        <span id="decay-emoji" class="decay-emoji">🍂</span>
+        <div>
+          <strong id="decay-title">木が枯れはじめ、荒廃が始まっています！</strong>
+          <p id="decay-message"></p>
+        </div>
+      </div>
+      <div class="decay-meter-wrap">
+        <div class="decay-meter-label">
+          <span>荒廃度: <strong id="decay-percent">0%</strong></span>
+          <span id="decay-countdown"></span>
+        </div>
+        <div class="decay-bar">
+          <div id="decay-bar-fill" class="decay-bar-fill"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- メイン2カラム（左：上空マップ、右：エリア別ミッション・店・AI・ずかん） -->
+    <main class="main-grid">
+      <!-- 左：上空から見た簡略地図 -->
+      <section class="island-panel" aria-label="島の上空マップ">
+        <div class="island-panel-header">
+          <div class="island-stage-badge">
+            <span id="island-stage-emoji">🏚️</span>
+            <span id="island-stage-name">荒廃した島（都市・海・山）</span>
+          </div>
+          <div class="area-quick-tabs" id="area-quick-tabs">
+            <button type="button" class="area-tab-chip" data-area="mountain">⛰️ 山・森林</button>
+            <button type="button" class="area-tab-chip active" data-area="city">🏙️ 都市</button>
+            <button type="button" class="area-tab-chip" data-area="sea">🌊 海</button>
+          </div>
+        </div>
+
+        <div class="island-canvas-wrap">
+          <svg id="island-svg" viewBox="0 0 800 540" class="island-svg" role="img" aria-label="上空から見た島の地図"></svg>
+        </div>
+
+        <div class="island-footer-note">
+          <span>👆 地図の <strong>山・森林・都市・海</strong> をタップすると、右側にミッションが出るよ！</span>
+          <span id="last-active-text" class="last-active-text"></span>
+        </div>
+
+        <div id="island-elements-bar" class="island-elements-bar" aria-label="島に復活した要素"></div>
+      </section>
+
+      <!-- 右：操作パネル -->
+      <section class="workspace-panel">
+        <nav class="tab-nav" role="tablist">
+          <button class="tab-btn active" data-tab="missions" role="tab" aria-selected="true">
+            📸 ミッション
+          </button>
+          <button class="tab-btn" data-tab="shop" role="tab" aria-selected="false">
+            🏬 お店
+          </button>
+          <button class="tab-btn" data-tab="ai-sort" role="tab" aria-selected="false">
+            🤖 AIぶんべつ
+          </button>
+          <button class="tab-btn" data-tab="zukan" role="tab" aria-selected="false">
+            📖 ずかん
+          </button>
+          <button class="tab-btn" data-tab="learn" role="tab" aria-selected="false">
+            🌍 しくみ
+          </button>
+        </nav>
+
+        <!-- タブ1：エリア別ミッション（スクロールしてタップで開始） -->
+        <div id="tab-missions" class="tab-content active">
+          <div class="selected-area-banner" id="selected-area-banner">
+            <div>
+              <h2 id="selected-area-title">🏙️ 都市エリアのミッション</h2>
+              <p id="selected-area-desc"></p>
+            </div>
+            <span id="selected-area-lv" class="area-lv-badge">Lv.0 / 26</span>
+          </div>
+
+          <div class="daily-date-bar">
+            <span>📅 今日のデイリー: <strong id="daily-date-label"></strong>（毎日各エリア2問更新）</span>
+            <span class="tap-hint">カードをタップして開始 👇</span>
+          </div>
+
+          <div class="filter-row" id="mission-filters">
+            <button type="button" class="filter-chip active" data-mfilter="all">すべて</button>
+            <button type="button" class="filter-chip" data-mfilter="daily">📅 デイリー</button>
+            <button type="button" class="filter-chip" data-mfilter="featured">⭐ 基本ミッション</button>
+            <button type="button" class="filter-chip" data-mfilter="normal">🌿 ノーマル全般</button>
+          </div>
+
+          <div id="mission-list" class="card-list mission-scroll-list"></div>
+        </div>
+
+        <!-- タブ2：お店（カスタマイズ＆自然安定化アイテム） -->
+        <div id="tab-shop" class="tab-content">
+          <div class="panel-intro">
+            <p>デイリーミッションで集めた<strong>コイン</strong>で、島をカスタマイズしたり自然を安定化させたりしよう！</p>
+          </div>
+          <div class="filter-row" id="shop-filters">
+            <button class="filter-chip active" data-stype="all">すべて</button>
+            <button class="filter-chip" data-stype="custom">🎨 島カスタマイズ</button>
+            <button class="filter-chip" data-stype="stabilize">🛡️ 自然安定化</button>
+          </div>
+          <div id="shop-list" class="card-list"></div>
+        </div>
+
+        <!-- タブ3：AIぶんべつチェッカー（Gemini API） -->
+        <div id="tab-ai-sort" class="tab-content">
+          <div class="panel-intro">
+            <p>ペットボトルや野菜、虫・鳥などの写真を選ぶと、<strong>Gemini (gemini-3.5-flash-lite)</strong> が自動で判別して生物多様性とのつながりを教えてくれるよ！</p>
+          </div>
+
+          <div class="apikey-card">
+            <div class="apikey-card-head">
+              <strong>🔑 Gemini APIキー設定（ブラウザに保存）</strong>
+              <span id="ai-engine-badge" class="badge">🔑 未設定</span>
+            </div>
+            <p class="field-hint" style="margin-bottom:8px;">
+              入力したAPIキーはお使いのブラウザ（<code>localStorage</code>）にのみ保存され、写真判別に使われます。
+            </p>
+            <div class="apikey-input-row">
+              <input type="password" id="gemini-api-key-input" class="text-input" placeholder="AIza... で始まる Gemini APIキーを入力" autocomplete="off" />
+              <button type="button" id="btn-toggle-key-vis" class="btn btn-ghost btn-sm">表示</button>
+            </div>
+            <div class="save-actions-row" style="margin-top:8px;">
+              <button type="button" id="btn-save-apikey" class="btn btn-primary">💾 APIキーを保存する</button>
+              <button type="button" id="btn-clear-apikey" class="btn btn-ghost">🗑️ キーを削除</button>
+            </div>
+            <div id="apikey-feedback" class="save-feedback hidden" style="margin-top:8px;margin-bottom:0;"></div>
+          </div>
+
+          <div class="ai-checker-card">
+            <label class="btn btn-primary btn-full file-btn">
+              📷 分別したい写真をとる / 画像を選ぶ
+              <input type="file" id="ai-test-input" accept="image/*" capture="environment" hidden />
+            </label>
+
+            <div id="ai-test-preview-wrap" class="ai-test-preview-wrap hidden">
+              <img id="ai-test-preview" alt="AI分別する写真" />
+            </div>
+
+            <div id="ai-test-result" class="ai-result-card hidden">
+              <div id="ai-test-category-badge" class="ai-category-pill"></div>
+              <h3 id="ai-test-title"></h3>
+              <p id="ai-test-reason" class="ai-reason-text"></p>
+              <p id="ai-test-eco-msg" class="ai-eco-msg"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- タブ4：ずかん -->
+        <div id="tab-zukan" class="tab-content">
+          <div class="panel-intro">
+            <p>キミがクリアしたミッションの写真・観察メモ・生物多様性の根拠がここに記録されるよ！</p>
+          </div>
+          <div id="zukan-list" class="zukan-grid"></div>
+        </div>
+
+        <!-- タブ5：しくみ・学びガイド -->
+        <div id="tab-learn" class="tab-content">
+          <div class="learn-guide">
+            <div class="learn-hero">
+              <h3>🌍 生物多様性ってなに？</h3>
+              <p>「いろいろな生き物が、山・都市・海のつながりの中で支え合って生きていること」だよ！</p>
+            </div>
+            <div class="pillar-cards">
+              <article class="pillar-card">
+                <div class="pillar-card-head"><span>🦋</span><h4>ノーマルミッションで島が発展！</h4></div>
+                <p>都市・海・山のノーマルミッションをクリアすると、その場所が直接よみがえります（一度やったミッションは完了して消えます）。</p>
+              </article>
+              <article class="pillar-card">
+                <div class="pillar-card-head"><span>🪙</span><h4>デイリーミッションでお店を利用！</h4></div>
+                <p>毎日変わるデイリーミッションでコインを貯めると、お店でマップのカスタマイズや自然安定化アイテムと交換できるよ。</p>
+              </article>
+            </div>
+            <div class="rules-box">
+              <h4>🌪️ 放置するとどうなる？（時間経過ルール）</h4>
+              <ul>
+                <li><strong>2週間（14日）放置</strong>：木が枯れはじめ、荒廃が始まります。</li>
+                <li><strong>1ヶ月ごと（30日目・60日目）</strong>：災害（土砂くずれ・赤潮 / 大干ばつ・プラ嵐）が発生し、島の見た目が大きく変わります。</li>
+                <li><strong>3ヶ月（90日）放置</strong>：完全にゲームオーバーとなり、最初からやり直しになります！</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ミッション挑戦モーダル -->
+  <div id="mission-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-mission-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <div class="card-badges">
+            <span id="modal-mission-kind" class="badge"></span>
+            <span id="modal-mission-area" class="badge"></span>
+          </div>
+          <h2 id="modal-mission-title"></h2>
+        </div>
+        <button id="modal-close" class="btn-close" aria-label="とじる">×</button>
+      </div>
+
+      <div class="modal-body">
+        <p id="modal-mission-desc" class="modal-desc"></p>
+
+        <!-- 生物多様性のどこが良くなるか（根拠つき説明） -->
+        <div class="basis-box">
+          <div class="basis-title">🔬 このミッションで生物多様性のどこが良くなる？</div>
+          <p id="modal-mission-basis"></p>
+        </div>
+
+        <div class="mission-reward-preview">
+          <span>クリア効果: <strong id="modal-mission-reward"></strong></span>
+          <span>※ クリア後リストから消えます</span>
+        </div>
+
+        <!-- 写真アップロード・撮影エリア -->
+        <div id="photo-section" class="form-block">
+          <label id="photo-section-label" class="block-label">📷 1. ミッションに応じて写真をとる / えらぶ</label>
+          <p id="photo-section-hint" class="field-hint">AIがペットボトルや生き物・野菜などを自動で判別します。</p>
+
+          <div class="photo-actions">
+            <label class="btn btn-primary file-btn">
+              📷 写真を撮る / 画像を選ぶ
+              <input type="file" id="photo-input" accept="image/*" capture="environment" hidden />
+            </label>
+          </div>
+
+          <div id="photo-preview-wrap" class="photo-preview-wrap hidden">
+            <img id="photo-preview" alt="アップロードした写真のプレビュー" />
+            <button type="button" id="btn-clear-photo" class="btn-clear-photo">やり直す</button>
+          </div>
+
+          <div id="mission-ai-box" class="mission-ai-box hidden">
+            <div id="mission-ai-status" class="mission-ai-status"></div>
+            <div id="mission-ai-detail" class="mission-ai-detail"></div>
+            <div id="mission-apikey-prompt" class="hidden" style="margin-top:8px;">
+              <button type="button" id="btn-goto-apikey" class="btn btn-secondary btn-sm">🔑 Gemini APIキーを設定しに行く</button>
+            </div>
+            <label id="mission-ai-override-wrap" class="ai-override-label hidden">
+              <input type="checkbox" id="mission-ai-override" />
+              Geminiの判定とちがう写真だけどこのまま報告する
+            </label>
+          </div>
+        </div>
+
+        <!-- 観察メモ入力エリア -->
+        <div id="note-section" class="form-block">
+          <label for="note-input" class="block-label">✏️ 2. 観察メモを書こう</label>
+          <p class="field-hint" id="note-prompt"></p>
+          <textarea id="note-input" rows="3" placeholder="例：赤いミニトマトを育てています。葉っぱに小さな虫もいました！"></textarea>
+          <div class="note-meta">
+            <span id="note-char-count">0文字</span>
+            <span class="note-tip">5文字以上書くとクリアできるよ！</span>
+          </div>
+        </div>
+
+        <div id="modal-error" class="form-error hidden"></div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" id="modal-cancel" class="btn btn-ghost">キャンセル</button>
+        <button type="button" id="modal-submit" class="btn btn-success">✨ ミッション完了を報告する！</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ミッションクリアモーダル -->
+  <div id="reward-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-reward">
+      <div class="reward-burst">🎉</div>
+      <h2>ミッションクリア！</h2>
+      <p id="reward-outcome-text" class="reward-coins-text"></p>
+      <div class="lesson-box">
+        <span id="reward-pillar-badge" class="badge"></span>
+        <h3>生物多様性への効果</h3>
+        <p id="reward-basis-text"></p>
+      </div>
+      <div id="reward-feedback" class="reward-feedback"></div>
+      <button type="button" id="reward-ok" class="btn btn-primary btn-full">島の地図にもどる</button>
+    </div>
+  </div>
+
+  <!-- セーブ・データ管理モーダル -->
+  <div id="save-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-small">
+      <div class="modal-header">
+        <h2>💾 セーブとデータ引き継ぎ</h2>
+        <button id="save-close" class="btn-close" aria-label="とじる">×</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc">
+          島の進行状況はブラウザに<strong>自動セーブ</strong>されますが、手動セーブやファイルへの書き出しもできます。
+        </p>
+        <div class="time-status-box">
+          <span>最終セーブ:</span>
+          <strong id="save-status-text">未セーブ</strong>
+        </div>
+        <div id="save-feedback" class="save-feedback hidden"></div>
+        <div class="save-section">
+          <button type="button" id="btn-manual-save" class="btn btn-primary btn-full">💾 いまの状態をセーブする</button>
+        </div>
+        <div class="save-section">
+          <label class="block-label">📦 バックアップ・お引っ越し</label>
+          <div class="save-actions-row">
+            <button type="button" id="btn-export-file" class="btn btn-secondary">📤 ファイルに保存</button>
+            <label class="btn btn-secondary file-btn">
+              📥 ファイルから復元
+              <input type="file" id="import-file-input" accept=".json,application/json" hidden />
+            </label>
+          </div>
+        </div>
+        <div class="save-section">
+          <label for="savecode-input" class="block-label">🔑 セーブコード</label>
+          <div class="save-actions-row" style="margin-bottom: 8px;">
+            <button type="button" id="btn-copy-savecode" class="btn btn-ghost">📋 コピー</button>
+            <button type="button" id="btn-load-savecode" class="btn btn-success">✅ 読み込む</button>
+          </div>
+          <textarea id="savecode-input" rows="2" placeholder="セーブコードを貼り付けてね"></textarea>
+        </div>
+        <div class="save-section save-danger-zone">
+          <button type="button" id="btn-manual-reset" class="btn btn-danger btn-full">🗑️ データを消して最初からやり直す</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 時間経過・災害シミュレーターモーダル -->
+  <div id="timetravel-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-small">
+      <div class="modal-header">
+        <h2>⏱️ 時間経過＆災害テスト</h2>
+        <button id="timetravel-close" class="btn-close" aria-label="とじる">×</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc">
+          現実時間の放置ペナルティとデイリーローテーションをすぐテストできます。<br />
+          <strong>14日</strong>で木が枯れ、<strong>30日・60日（1ヶ月ごと）</strong>に災害が起き、<strong>90日（3ヶ月）</strong>で完全ゲームオーバーになります。
+        </p>
+        <div class="time-status-box">
+          <div>放置経過: <strong id="tt-elapsed-days">0日</strong></div>
+          <div>災害段階: <strong id="tt-disaster-stage">なし</strong></div>
+        </div>
+        <div class="tt-buttons">
+          <button type="button" class="btn btn-secondary" id="btn-next-daily">📅 翌日へ（デイリーミッション切替テスト）</button>
+          <button type="button" class="btn btn-warning" data-set-days="14">🍂 14日目（2週間：木が枯れ・荒廃開始）</button>
+          <button type="button" class="btn btn-warning" data-set-days="30">🌧️ 30日目（1ヶ月：災害① 土砂くずれ＆赤潮）</button>
+          <button type="button" class="btn btn-danger" data-set-days="60">🌪️ 60日目（2ヶ月：災害② 大干ばつ＆プラ嵐）</button>
+          <button type="button" class="btn btn-danger" data-set-days="90">💀 90日目（3ヶ月：完全ゲームオーバー）</button>
+          <button type="button" class="btn btn-ghost" id="btn-reset-time">🌱 お手入れしたことにする（0日に戻す）</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 完全ゲームオーバーモーダル（3ヶ月放置） -->
+  <div id="gameover-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-gameover">
+      <div class="gameover-icon">💀🏝️</div>
+      <h2>3ヶ月放置により完全ゲームオーバー…</h2>
+      <p>
+        2週間で木が枯れはじめ、1ヶ月ごとの災害を経て<strong>3ヶ月（90日）</strong>が経過したため、都市・海・山すべてが荒廃し島が失われました。
+      </p>
+      <p class="gameover-sub">
+        もう一度、ゼロから新しい島を育てて生物多様性を取り戻そう！
+      </p>
+      <button type="button" id="btn-restart-game" class="btn btn-danger btn-full">🔄 はじめからやり直す</button>
+    </div>
+  </div>
+
+  <script defer src="data.js"></script>
+  <script defer src="ai.js"></script>
+  <script defer src="island.js"></script>
+  <script defer src="app.js"></script>
+</body>
+</html>
