@@ -687,9 +687,14 @@
         : "📷 1. 活動や自然の写真をとる / えらぶ（任意・感想だけでもOK）";
     }
     if (els.photoSectionHint) {
-      els.photoSectionHint.textContent = mission.requiresPhoto
-        ? "AIがペットボトルや生き物・野菜などを自動で判別します。"
-        : "このミッションは感想（5文字以上）だけでもクリアできます。写真があれば一緒に残そう！";
+      if (mission.requiresPhoto) {
+        els.photoSectionHint.textContent = mission.photoHint
+          ? `撮る写真の目安：${mission.photoHint}（AIが自動で判別します）`
+          : "AIがペットボトルや生き物・野菜などを自動で判別します。";
+      } else {
+        els.photoSectionHint.textContent =
+          "このミッションは感想（5文字以上）だけでもクリアできます。写真があれば一緒に残そう！";
+      }
     }
 
     els.photoPreviewWrap.classList.add("hidden");

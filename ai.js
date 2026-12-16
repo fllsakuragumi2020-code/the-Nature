@@ -16,11 +16,11 @@
     },
     waste: {
       id: "waste",
-      label: "🗑️ 人工物・ごみ・日用品",
-      short: "人工物・ごみ",
+      label: "🛍️ 人工物・日用品・ごみ",
+      short: "人工物・日用品",
       badgeClass: "ai-badge-waste",
       ecoMessage:
-        "人の手で作られた人工物や包装・ごみなどの仲間だよ。外に落ちたごみは川から海へ流れて生き物を傷つけることがあるから、ポイ捨てゼロを心がけよう！"
+        "マイバッグや日用品・包装・窓の設備など、人の暮らしに関わる人工物の仲間だよ。環境にやさしい商品選びやごみ削減・ポイ捨てゼロにつなげよう！"
     },
     veggie_food: {
       id: "veggie_food",
@@ -188,10 +188,10 @@
       "",
       "categoryId は次の5つから最も当てはまる1つを選んでください：",
       '- "pet_bottle": ペットボトル・プラスチック製飲料ボトル・水筒・飲み物容器',
-      '- "waste": ペットボトル以外の人工物・ごみ・プラスチック袋・包装・電子機器・日用品',
-      '- "veggie_food": 野菜・くだもの・きのこ・魚介類・料理などの食べ物',
-      '- "creature": 生き物（昆虫・チョウ・ハチ・鳥・魚・カニ・動物など）',
-      '- "plant_nature": 植物・花・木・雑草・落ち葉・土・川や海などの自然風景',
+      '- "waste": ペットボトル以外の人工物・日用品・ごみ（マイバッグ、洗剤ボトル、石けん、窓・庇・カーテン・すだれ、プラスチック袋・包装、農具、電子機器など）',
+      '- "veggie_food": 野菜・くだもの・きのこ・魚介類・加工食品・料理などの食べ物',
+      '- "creature": 生き物（てんとう虫・クモ・昆虫・チョウ・ハチ・鳥・魚・カニ・動物など）',
+      '- "plant_nature": 植物・花・木・雑草・落ち葉・掘り返した土・畑・川や海などの自然風景',
       "",
       "項目：",
       '- categoryId: 上記5つのいずれか',
@@ -319,13 +319,13 @@
     if (aiResult.categoryId === "pet_bottle") {
       return {
         matched: false,
-        message: `⚠️ Geminiは「🥤 ${aiResult.topLabelJp}（ペットボトル・容器）」と判定したよ！このミッションには合わないかも？（※マイボトルやごみ分別ミッションならOK！）`
+        message: `⚠️ Geminiは「🥤 ${aiResult.topLabelJp}（ペットボトル・容器）」と判定したよ！${mission.photoHint ? `このミッションでは「${mission.photoHint}」の写真がおすすめだよ。` : "このミッションには合わないかも？（※マイボトルやごみ分別・容器探しミッションならOK！）"}`
       };
     }
 
     return {
       matched: false,
-      message: `⚠️ Geminiは「${aiResult.category.label} / ${aiResult.topLabelJp}」と判定したよ。ミッション内容と合っているか確認してね。`
+      message: `⚠️ Geminiは「${aiResult.category.label} / ${aiResult.topLabelJp}」と判定したよ。${mission.photoHint ? `「${mission.photoHint}」の写真か確認してね。` : "ミッション内容と合っているか確認してね。"}`
     };
   }
 

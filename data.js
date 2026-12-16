@@ -2,12 +2,12 @@
   "use strict";
 
   // =========================================================================
-  // ノーマルミッション定義（初期6 + ユーザー追加11 + 同根拠60 = 計77ミッション）
+  // ノーマルミッション定義（初期6 + ユーザー追加19 + 同根拠60 = 計85ミッション）
   // テーマ（theme）は島のSVG要素と連動します
   // =========================================================================
   const NORMAL_MISSIONS = [
     // =======================================================================
-    // 🌊 海エリア（初期2 + 指定4 + 同根拠20 = 計26）
+    // 🌊 海エリア（初期2 + 指定6 + 同根拠20 = 計28）
     // =======================================================================
     {
       id: "sea-user-1",
@@ -80,6 +80,44 @@
       resultText: "自分が保持している植物を育てることで、二酸化炭素を削減させる植物への関心を増やす",
       biodiversityBasis:
         "【根拠・効果】二酸化炭素の吸収によって海水の酸性化が進み、貝やサンゴなど石灰質の殻や骨格をつくる生き物の成長に影響が出ている。\n【結果】自分が保持している植物を育てることで、二酸化炭素を削減させる植物への関心を増やす。"
+    },
+    {
+      id: "sea-user-5",
+      kind: "normal",
+      area: "sea",
+      theme: "sea_plastic",
+      isFeatured: true,
+      title: "マイバックを買い物に持っていく",
+      description: "レジ袋のかわりにマイバッグ（エコバッグ）を持って買い物に行き、マイバッグの写真をとろう。",
+      requiresPhoto: true,
+      requiresNote: true,
+      notePrompt: "どんなマイバッグを使った？レジ袋を何枚減らせたか書いてみよう。",
+      expectedCategories: ["waste", "veggie_food"],
+      photoHint: "マイバッグ・エコバッグ（または買い物した食材が入った袋）",
+      pillar: "ecosystem",
+      growthText: "海エリア Lv+1（レジ袋の流出が減り、ウミガメたちが安全に！）",
+      resultText: "レジ袋の使用を減らすことでポイ捨てが減り、海に流れて海の生物に絡まったり食べて喉につまらせることを減らします",
+      biodiversityBasis:
+        "【根拠・効果】レジ袋の使用を減らすことでポイ捨てが減り、海に流れて海の生物に絡まったり食べて喉につまらせることを減らします。"
+    },
+    {
+      id: "sea-user-6",
+      kind: "normal",
+      area: "sea",
+      theme: "sea_plastic",
+      isFeatured: true,
+      title: "バイオプラスチックの商品を探す",
+      description: "バイオマスマーク（バイオプラスチック表示）がついたボトル・容器・包装などの商品を探して写真にとろう。",
+      requiresPhoto: true,
+      requiresNote: true,
+      notePrompt: "どんな商品にバイオプラスチックが使われていた？植物由来マークを見つけた場所を書こう。",
+      expectedCategories: ["pet_bottle", "waste", "veggie_food"],
+      photoHint: "バイオプラスチック製のボトル・容器・包装・日用品",
+      pillar: "species",
+      growthText: "海エリア Lv+1（脱・石油プラスチックでCO2が減り、生き物を守る！）",
+      resultText: "石油からプラスチックを減らしてCO2を減らし、生き物の絶滅を減らします",
+      biodiversityBasis:
+        "【根拠・効果】石油からプラスチックを減らしてco2を減らして生き物の絶滅を減らします。"
     },
     // 初期2問（海）
     {
@@ -535,6 +573,82 @@
       biodiversityBasis:
         "【根拠・効果】運ぶ時のCO2を減らす→地球温暖化が減る→虫が絶滅しにくくなる。さらに規格外・不揃い品を食べることで食品ロスも防げます。"
     },
+    {
+      id: "city-user-5",
+      kind: "normal",
+      area: "city",
+      theme: "city_light",
+      isFeatured: true,
+      title: "窓に庇をつける",
+      description: "窓に庇（ひさし）・日よけ・すだれ・サンシェードなどをつけて直射日光をさえぎっている様子を写真にとろう。",
+      requiresPhoto: true,
+      requiresNote: true,
+      notePrompt: "どんな庇・日よけをつけた？部屋や窓まわりの体感気温はどう変わったかな？",
+      expectedCategories: ["waste", "plant_nature"],
+      photoHint: "窓の庇・日よけ・すだれ（または緑のカーテン）",
+      pillar: "ecosystem",
+      growthText: "都市エリア Lv+1（街の建物に涼しい日よけができ、冷房CO2がダウン！）",
+      resultText: "体感気温が下がり、冷房の使用を減らして温暖化対策につながる。",
+      biodiversityBasis:
+        "【根拠・効果】体感気温が下がる。窓の外で強い日差しをさえぎることで、エアコンの電力を減らし都市のヒートアイランドや温暖化を抑えられます。"
+    },
+    {
+      id: "city-user-6",
+      kind: "normal",
+      area: "city",
+      theme: "city_native",
+      isFeatured: true,
+      title: "庭の土を掘り返してみる",
+      description: "お庭や花壇・プランターの硬くなった土をスコップなどで掘り返して、ふかふかにした土の写真をとろう。",
+      requiresPhoto: true,
+      requiresNote: true,
+      notePrompt: "土を掘り返してみてどうだった？水や空気の通り、見つけた虫なども書こう。",
+      expectedCategories: ["plant_nature", "creature"],
+      photoHint: "掘り返した庭や花壇・プランターの土や植物",
+      pillar: "ecosystem",
+      growthText: "都市エリア Lv+1（ふかふかの土に植物が根を張り、生き物が住みやすくなった！）",
+      resultText: "土に空気と水が通りやすくなり、植物が生息しやすくなる。",
+      biodiversityBasis:
+        "【根拠・効果】植物が生息しやすくなる。土を耕して空気や水を通すことで植物の根が元気に育ち、街の緑と虫たちのすみかが増えます。"
+    },
+    {
+      id: "city-user-7",
+      kind: "normal",
+      area: "city",
+      theme: "city_localfood",
+      isFeatured: true,
+      title: "食材を「てまえどり」・使い切る",
+      description: "お店で手前の商品（てまえどり）を選んだり、冷蔵庫の奥の賞味期限が近い食材や野菜の皮・茎まで工夫して作った料理を写真にとろう。",
+      requiresPhoto: true,
+      requiresNote: true,
+      notePrompt: "どんな食材を使い切った？皮や茎をどんな料理に工夫したか書いてみよう。",
+      expectedCategories: ["veggie_food", "waste", "pet_bottle"],
+      photoHint: "てまえどりした食材や、皮・茎まで使った料理",
+      pillar: "ecosystem",
+      growthText: "都市エリア Lv+1（食品ロスが減り、ムダな生産・廃棄による環境負荷を削減！）",
+      resultText: "冷蔵庫の奥にある賞味期限の近いものから使い、野菜の皮や茎も工夫して食べきることで食品ロスを減らせる",
+      biodiversityBasis:
+        "【根拠・効果】冷蔵庫の奥にある賞味期限の近いものから使い、野菜の皮や茎も工夫して食べきることで食品ロスを減らせる。"
+    },
+    {
+      id: "city-user-8",
+      kind: "normal",
+      area: "city",
+      theme: "city_ecomark",
+      isFeatured: true,
+      title: "自然由来の洗剤を利用する",
+      description: "植物由来・石けん成分・無添加など、自然由来の洗剤や石けん（ボトルやパッケージ）を写真にとろう。",
+      requiresPhoto: true,
+      requiresNote: true,
+      notePrompt: "どんな自然由来の洗剤を使った？水や生き物にやさしいポイントをメモしよう。",
+      expectedCategories: ["waste", "pet_bottle"],
+      photoHint: "自然由来の洗剤ボトルや石けんのパッケージ",
+      pillar: "species",
+      growthText: "都市エリア Lv+1（川と海へ流れる水がきれいになり、水辺の生き物が安心！）",
+      resultText: "界面活性剤が分解されず、自然環境を汚染するのを防ぐ",
+      biodiversityBasis:
+        "【根拠・効果】界面活性剤が分解されず、自然環境を汚染するのを防ぐ。"
+    },
     // 初期2問（都市）
     {
       id: "norm-city-1",
@@ -976,6 +1090,44 @@
       resultText: "無農薬を選ぶことで農薬を使った作物の需要・使用機会が減り、生物への害が減る。",
       biodiversityBasis:
         "【根拠・効果】無農薬を買うことで農薬を使った食べ物の価値（需要）を減らし、農薬を使う機会を減らして生物への害を減らす。"
+    },
+    {
+      id: "forest-user-4",
+      kind: "normal",
+      area: "mountain",
+      theme: "forest_organic",
+      isFeatured: true,
+      title: "害虫を食べてくれる虫を殺さない",
+      description: "庭や畑・公園でアブラムシなどの害虫を食べてくれるてんとう虫やクモ、カマキリなど（またはそのいる植物）を見つけて、殺さずに観察した写真をとろう。",
+      requiresPhoto: true,
+      requiresNote: true,
+      notePrompt: "どんな益虫を見つけた？その虫がどんな害虫を食べてくれるか書いてみよう。",
+      expectedCategories: ["creature", "plant_nature"],
+      photoHint: "てんとう虫・クモなどの益虫（または虫がいる葉や花）",
+      pillar: "species",
+      growthText: "山・森林エリア Lv+1（てんとう虫やクモが畑を守り、害虫バランスが整った！）",
+      resultText: "害虫を食べてくれるてんとう虫やクモを守るため、害虫の異常発生を減らせる。",
+      biodiversityBasis:
+        "【根拠・効果】害虫を食べてくれてる てんとう虫や蜘蛛が殺されたら害虫が増えちゃうからそれを減らすため。"
+    },
+    {
+      id: "forest-user-5",
+      kind: "normal",
+      area: "mountain",
+      theme: "forest_volunteer",
+      isFeatured: true,
+      title: "農業のボランティアに参加しよう！",
+      description: "農作業や畑の手入れ・農業体験ボランティアに参加し、畑の風景や育てている作物・農具や畑の生き物などの写真をとろう。",
+      requiresPhoto: true,
+      requiresNote: true,
+      notePrompt: "どんな農業ボランティアをした？畑の環境や虫の住みやすさについて感想を書こう。",
+      expectedCategories: ["plant_nature", "veggie_food", "creature", "waste"],
+      photoHint: "畑の風景・育てている野菜・農具や軍手・畑で見つけた虫",
+      pillar: "ecosystem",
+      growthText: "山・森林エリア Lv+1（手入れされた豊かな畑に虫や生き物が住みやすくなった！）",
+      resultText: "ボランティアして畑の環境が良くなり、虫が住みやすくなる。",
+      biodiversityBasis:
+        "【根拠・効果】ボランティアして畑の環境が良くなり虫が住みやすくなる。"
     },
     // 初期2問（山・森林）
     {
